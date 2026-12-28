@@ -117,10 +117,10 @@
                     <ControlTemplate TargetType="RadioButton">
                         <Border x:Name="pill" Background="Transparent"
                                 BorderBrush="#222" BorderThickness="1"
-                                CornerRadius="6" Padding="14,7">
+                                CornerRadius="6" Padding="12,6">
                             <StackPanel Orientation="Horizontal">
                                 <Ellipse x:Name="dot" Width="6" Height="6"
-                                         Fill="#2a2a2a" Margin="0,0,8,0"
+                                         Fill="#2a2a2a" Margin="0,0,7,0"
                                          VerticalAlignment="Center"/>
                                 <ContentPresenter VerticalAlignment="Center"/>
                             </StackPanel>
@@ -142,6 +142,28 @@
             </Setter>
         </Style>
 
+        <!-- Small inline button -->
+        <Style x:Key="InlineBtn" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bg" Background="#151515" BorderBrush="#242424"
+                                BorderThickness="1" CornerRadius="6" Padding="9,0">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bg" Property="Background" Value="#222"/>
+                                <Setter TargetName="bg" Property="BorderBrush" Value="#FF2020"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
     </Page.Resources>
 
     <Grid>
@@ -152,14 +174,14 @@
 
         <!-- ══ MAIN CONTENT ══ -->
         <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
-            <StackPanel Margin="32,28,32,16">
+            <StackPanel Margin="32,24,32,16">
 
                 <!-- Page title -->
-                <StackPanel Margin="0,0,0,28">
-                    <TextBlock Text="Download anything." Foreground="#e0e0e0"
-                                       FontSize="24" FontWeight="Bold"/>
-                    <TextBlock Text="Paste a YouTube link — video or playlist."
-                               Foreground="#444" FontSize="13" Margin="0,4,0,0"/>
+                <StackPanel Margin="0,0,0,22">
+                    <TextBlock Text="Analyze &amp; Configure." Foreground="#e0e0e0"
+                               FontSize="24" FontWeight="Bold"/>
+                    <TextBlock Text="Paste a YouTube, Facebook, or web video link to inspect formats and queue downloads."
+                               Foreground="#555" FontSize="13" Margin="0,4,0,0"/>
                 </StackPanel>
 
                 <!-- ── URL Input Card ── -->
@@ -167,14 +189,14 @@
                         CornerRadius="14" Padding="20,18" Margin="0,0,0,16">
                     <StackPanel>
 
-                        <TextBlock Text="VIDEO / PLAYLIST URL" Foreground="#333"
+                        <TextBlock Text="MEDIA URL (YOUTUBE · FACEBOOK · WEB)" Foreground="#444"
                                    FontSize="9" FontWeight="Bold" Margin="0,0,0,10"/>
 
                         <!-- URL input row -->
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="10"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
 
@@ -182,66 +204,123 @@
                                     BorderBrush="#252525" BorderThickness="1"
                                     CornerRadius="10" Height="48">
                                 <Grid>
-                                    <TextBlock x:Name="TxtPlaceholder"
-                                               Text="https://youtube.com/watch?v=…"
-                                               Foreground="#252525" FontSize="13"
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="TxtPlaceholder" Grid.Column="0"
+                                               Text="https://youtube.com/watch?v=…  or  https://fb.watch/…"
+                                               Foreground="#2c2c2c" FontSize="13"
                                                FontFamily="Consolas"
                                                Margin="16,0" VerticalAlignment="Center"
                                                IsHitTestVisible="False"/>
-                                    <TextBox x:Name="TxtUrl"
+                                    <TextBox x:Name="TxtUrl" Grid.Column="0"
                                              Background="Transparent" Foreground="#d0d0d0"
-                                             BorderThickness="0" Margin="14,0"
+                                             BorderThickness="0" Margin="14,0,6,0"
                                              VerticalContentAlignment="Center"
                                              FontSize="13" FontFamily="Consolas"
                                              CaretBrush="#FF2020"
+                                             KeyDown="TxtUrl_KeyDown"
                                              TextChanged="TxtUrl_TextChanged"/>
+
+                                    <!-- Paste & Clear -->
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal"
+                                                VerticalAlignment="Center" Margin="0,0,8,0">
+                                        <Button Style="{StaticResource InlineBtn}" Click="BtnPaste_Click"
+                                                ToolTip="Paste from Clipboard" Margin="0,0,4,0">
+                                            <TextBlock Text="Paste" Foreground="#999" FontSize="10" FontWeight="SemiBold"/>
+                                        </Button>
+                                        <Button x:Name="BtnClearUrl" Style="{StaticResource InlineBtn}"
+                                                Click="BtnClearUrl_Click" ToolTip="Clear URL"
+                                                Visibility="Collapsed">
+                                            <TextBlock Text="✕" Foreground="#777" FontSize="10"/>
+                                        </Button>
+                                    </StackPanel>
                                 </Grid>
                             </Border>
 
-                            <Button x:Name="BtnAnalyze" Grid.Column="2"
-                                    Click="BtnAnalyze_Click" Cursor="Hand"
-                                    Width="112" Height="48">
-                                <Button.Template>
-                                    <ControlTemplate TargetType="Button">
-                                        <Border x:Name="bg" CornerRadius="10">
-                                            <Border.Background>
-                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                                    <GradientStop Color="#FF2020" Offset="0"/>
-                                                    <GradientStop Color="#CC1010" Offset="1"/>
-                                                </LinearGradientBrush>
-                                            </Border.Background>
-                                            <StackPanel Orientation="Horizontal"
-                                                        HorizontalAlignment="Center"
-                                                        VerticalAlignment="Center">
+                            <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                <Button x:Name="BtnAnalyze" Click="BtnAnalyze_Click" Cursor="Hand"
+                                        Width="106" Height="48">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="bg" CornerRadius="10">
+                                                <Border.Background>
+                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                        <GradientStop Color="#FF2020" Offset="0"/>
+                                                        <GradientStop Color="#CC1010" Offset="1"/>
+                                                    </LinearGradientBrush>
+                                                </Border.Background>
                                                 <TextBlock Text="Analyze" Foreground="White"
                                                            FontSize="13" FontWeight="SemiBold"
-                                                           Margin="0,0,6,0"/>
-                                            </StackPanel>
-                                        </Border>
-                                        <ControlTemplate.Triggers>
-                                            <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="bg" Property="Opacity" Value="0.85"/>
-                                            </Trigger>
-                                            <Trigger Property="IsEnabled" Value="False">
-                                                <Setter TargetName="bg" Property="Background" Value="#161616"/>
-                                            </Trigger>
-                                        </ControlTemplate.Triggers>
-                                    </ControlTemplate>
-                                </Button.Template>
-                            </Button>
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center"/>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="bg" Property="Opacity" Value="0.85"/>
+                                                </Trigger>
+                                                <Trigger Property="IsEnabled" Value="False">
+                                                    <Setter TargetName="bg" Property="Background" Value="#161616"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+
+                                <Button x:Name="BtnCancelAnalyze" Click="BtnCancelAnalyze_Click"
+                                        Cursor="Hand" Width="48" Height="48" Margin="8,0,0,0"
+                                        Visibility="Collapsed" ToolTip="Cancel Analysis">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="bg" Background="#1a0808" BorderBrush="#FF2020"
+                                                    BorderThickness="1" CornerRadius="10">
+                                                <TextBlock Text="✕" Foreground="#FF4040" FontSize="14"
+                                                           FontWeight="Bold" HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center"/>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="bg" Property="Background" Value="#2a0c0c"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </StackPanel>
                         </Grid>
 
-                        <!-- Audio quality -->
-                        <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
-                            <TextBlock Text="AUDIO" Foreground="#2a2a2a"
-                                       FontSize="9" FontWeight="Bold"
-                                       VerticalAlignment="Center" Margin="0,0,12,0"/>
-                            <RadioButton x:Name="RadioAudioLow" Content="Smallest file"
-                                         Style="{StaticResource PillRadio}"
-                                         IsChecked="True" Margin="0,0,8,0"/>
-                            <RadioButton x:Name="RadioAudioHigh" Content="Best audio"
-                                         Style="{StaticResource PillRadio}"/>
-                        </StackPanel>
+                        <!-- Mode + Audio + Container row -->
+                        <WrapPanel Orientation="Horizontal" Margin="0,14,0,0">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,18,4">
+                                <TextBlock Text="MODE" Foreground="#444" FontSize="9" FontWeight="Bold"
+                                           VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <RadioButton x:Name="RadioModeVideo" Content="Video" GroupName="DlMode"
+                                             Style="{StaticResource PillRadio}" IsChecked="True"
+                                             Checked="ModeRadio_Changed" Margin="0,0,6,0"/>
+                                <RadioButton x:Name="RadioModeAudio" Content="Audio Only" GroupName="DlMode"
+                                             Style="{StaticResource PillRadio}"
+                                             Checked="ModeRadio_Changed"/>
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,0,18,4">
+                                <TextBlock Text="AUDIO" Foreground="#444" FontSize="9" FontWeight="Bold"
+                                           VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <RadioButton x:Name="RadioAudioLow" Content="Smallest" GroupName="AudioQ"
+                                             Style="{StaticResource PillRadio}"
+                                             Checked="AudioQuality_Changed" Margin="0,0,6,0"/>
+                                <RadioButton x:Name="RadioAudioHigh" Content="Best audio" GroupName="AudioQ"
+                                             Style="{StaticResource PillRadio}" IsChecked="True"
+                                             Checked="AudioQuality_Changed"/>
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                <TextBlock Text="FORMAT" Foreground="#444" FontSize="9" FontWeight="Bold"
+                                           VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <ComboBox x:Name="ComboOutputFormat" Style="{StaticResource DarkCombo}"
+                                          Width="92" Height="32" SelectionChanged="ComboOutputFormat_SelectionChanged"/>
+                            </StackPanel>
+                        </WrapPanel>
                     </StackPanel>
                 </Border>
 
@@ -262,7 +341,6 @@
                                 <Image x:Name="ImgThumbnail" Stretch="UniformToFill"
                                        RenderOptions.BitmapScalingMode="HighQuality"
                                        Opacity="0.7"/>
-                                <!-- dark overlay gradient -->
                                 <Border>
                                     <Border.Background>
                                         <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
@@ -271,7 +349,6 @@
                                         </LinearGradientBrush>
                                     </Border.Background>
                                 </Border>
-                                <!-- Play icon -->
                                 <Border Width="44" Height="44" CornerRadius="22"
                                         Background="#88000000"
                                         HorizontalAlignment="Left" VerticalAlignment="Bottom"
@@ -280,6 +357,17 @@
                                           Stretch="Uniform" Width="12" Height="12"
                                           Margin="3,0,0,0"/>
                                 </Border>
+                                <!-- Duration badge -->
+                                <Border x:Name="DurationBadge" Visibility="Collapsed"
+                                        Background="#CC000000" BorderBrush="#333" BorderThickness="1"
+                                        CornerRadius="5" Padding="7,3"
+                                        HorizontalAlignment="Right" VerticalAlignment="Top"
+                                        Margin="0,14,14,0">
+                                    <TextBlock x:Name="TxtDuration" Text="0:00"
+                                               Foreground="#eee" FontSize="11"
+                                               FontFamily="Consolas" FontWeight="SemiBold"/>
+                                </Border>
+
                                 <!-- Title overlay -->
                                 <StackPanel VerticalAlignment="Bottom"
                                             Margin="76,0,16,16">
@@ -289,9 +377,9 @@
                                                TextWrapping="Wrap" MaxHeight="40"
                                                LineHeight="20"/>
                                     <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                                        <Border Background="#33FF2020" CornerRadius="4"
+                                        <Border x:Name="SourceBadge" Background="#33FF2020" CornerRadius="4"
                                                 Padding="6,2" Margin="0,0,8,0">
-                                            <TextBlock Text="YouTube" Foreground="#FF6060"
+                                            <TextBlock x:Name="TxtSourceName" Text="YouTube" Foreground="#FF6060"
                                                        FontSize="9" FontWeight="Bold"/>
                                         </Border>
                                         <TextBlock x:Name="TxtChannel"
@@ -305,14 +393,14 @@
                         <!-- Quality selector -->
                         <StackPanel Grid.Row="1" Margin="20,16,20,20">
                             <Grid Margin="0,0,0,8">
-                                <TextBlock Text="SELECT QUALITY" Foreground="#333"
-                                           FontSize="9" FontWeight="Bold"
+                                <TextBlock x:Name="TxtQualityHeader" Text="SELECT VIDEO QUALITY"
+                                           Foreground="#555" FontSize="9" FontWeight="Bold"
                                            VerticalAlignment="Center"/>
                                 <Border HorizontalAlignment="Right"
                                         Background="#0d1a0d" BorderBrush="#1a2a1a"
                                         BorderThickness="1" CornerRadius="5" Padding="7,3">
-                                    <TextBlock Text="⚡ 8× PARALLEL" Foreground="#4a8a4a"
-                                               FontSize="9" FontWeight="Bold"/>
+                                    <TextBlock x:Name="TxtParallelBadge" Text="⚡ 8× PARALLEL"
+                                               Foreground="#4a8a4a" FontSize="9" FontWeight="Bold"/>
                                 </Border>
                             </Grid>
 
@@ -335,7 +423,7 @@
 
                             <TextBlock x:Name="TxtFormatInfo"
                                        Text="Select your preferred resolution above"
-                                       Foreground="#2a2a2a" FontSize="10"
+                                       Foreground="#555" FontSize="10"
                                        FontFamily="Consolas" Margin="2,8,0,0"/>
                         </StackPanel>
                     </Grid>
@@ -362,7 +450,7 @@
                                                Foreground="#e0e0e0" FontSize="14"
                                                FontWeight="SemiBold"/>
                                     <TextBlock x:Name="TxtPlaylistChannel"
-                                               Foreground="#444" FontSize="11"
+                                               Foreground="#666" FontSize="11"
                                                Margin="0,2,0,0"/>
                                 </StackPanel>
                             </StackPanel>
@@ -373,7 +461,7 @@
                                     <TextBlock x:Name="TxtVideoCount" Text="0"
                                                Foreground="#FF2020" FontSize="16"
                                                FontWeight="Bold" VerticalAlignment="Center"/>
-                                    <TextBlock Text=" videos" Foreground="#555"
+                                    <TextBlock Text=" videos" Foreground="#666"
                                                FontSize="11" VerticalAlignment="Center"
                                                Margin="0,1,0,0"/>
                                 </StackPanel>
@@ -391,7 +479,7 @@
                             </Grid.ColumnDefinitions>
 
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="QUALITY" Foreground="#2a2a2a"
+                                <TextBlock Text="QUALITY" Foreground="#555"
                                            FontSize="9" FontWeight="Bold" Margin="0,0,0,6"/>
                                 <ComboBox x:Name="ComboPlaylistQuality"
                                           Style="{StaticResource DarkCombo}">
@@ -400,12 +488,12 @@
                                     <ComboBoxItem Content="720p"/>
                                     <ComboBoxItem Content="480p"/>
                                     <ComboBoxItem Content="360p"/>
-                                    <ComboBoxItem Content="Worst Quality"/>
+                                    <ComboBoxItem Content="Worst Quality (smallest)"/>
                                 </ComboBox>
                             </StackPanel>
 
                             <StackPanel Grid.Column="2">
-                                <TextBlock Text="RANGE (optional)" Foreground="#2a2a2a"
+                                <TextBlock Text="RANGE (optional)" Foreground="#555"
                                            FontSize="9" FontWeight="Bold" Margin="0,0,0,6"/>
                                 <Grid>
                                     <Grid.ColumnDefinitions>
@@ -422,7 +510,7 @@
                                                  VerticalContentAlignment="Center"
                                                  FontSize="13" CaretBrush="#FF2020"/>
                                     </Border>
-                                    <TextBlock Grid.Column="1" Text="–" Foreground="#333"
+                                    <TextBlock Grid.Column="1" Text="–" Foreground="#444"
                                                FontSize="14" VerticalAlignment="Center"
                                                Margin="8,0"/>
                                     <Border Grid.Column="2" Background="#080808"
@@ -435,14 +523,63 @@
                                                  FontSize="13" CaretBrush="#FF2020"/>
                                     </Border>
                                 </Grid>
-                                <TextBlock Text="leave blank for all videos"
-                                           Foreground="#252525" FontSize="9"
-                                           Margin="2,5,0,0"/>
                             </StackPanel>
                         </Grid>
 
+                        <!-- Playlist Item Picker -->
+                        <Grid Margin="0,4,0,6">
+                            <TextBlock Text="SELECT VIDEOS" Foreground="#555"
+                                       FontSize="9" FontWeight="Bold" VerticalAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Style="{StaticResource InlineBtn}" Click="BtnSelectAllPlaylist_Click"
+                                        Height="24" Margin="0,0,6,0">
+                                    <TextBlock Text="Select All" Foreground="#aaa" FontSize="10"/>
+                                </Button>
+                                <Button Style="{StaticResource InlineBtn}" Click="BtnDeselectAllPlaylist_Click"
+                                        Height="24">
+                                    <TextBlock Text="Deselect All" Foreground="#aaa" FontSize="10"/>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+
+                        <Border Background="#080808" BorderBrush="#1c1c1c" BorderThickness="1"
+                                CornerRadius="8" MaxHeight="160" Margin="0,0,0,14">
+                            <ListBox x:Name="ListPlaylistItems" Background="Transparent" BorderThickness="0"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                        <Setter Property="Padding" Value="8,4"/>
+                                        <Setter Property="Background" Value="Transparent"/>
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected}"
+                                                      VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                            <TextBlock Grid.Column="1" Foreground="#ccc" FontSize="11"
+                                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center">
+                                                <Run Text="{Binding Index, Mode=OneWay}" Foreground="#FF4040" FontWeight="Bold"/>
+                                                <Run Text=". "/>
+                                                <Run Text="{Binding Title, Mode=OneWay}"/>
+                                            </TextBlock>
+                                            <TextBlock Grid.Column="2" Text="{Binding DurationText}"
+                                                       Foreground="#555" FontSize="10" FontFamily="Consolas"
+                                                       VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Border>
+
                         <!-- Save folder -->
-                        <TextBlock Text="SAVE FOLDER" Foreground="#2a2a2a"
+                        <TextBlock Text="SAVE FOLDER" Foreground="#555"
                                    FontSize="9" FontWeight="Bold" Margin="0,0,0,6"/>
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -454,7 +591,7 @@
                                     CornerRadius="8,0,0,8" Height="42">
                                 <TextBlock x:Name="TxtPlaylistFolder"
                                            Text="No folder selected…"
-                                           Foreground="#333" FontSize="12"
+                                           Foreground="#666" FontSize="12"
                                            FontFamily="Consolas"
                                            Margin="12,0" VerticalAlignment="Center"
                                            TextTrimming="CharacterEllipsis"/>
@@ -466,7 +603,7 @@
                                         <Border x:Name="bg" Background="#1a1a1a"
                                                 BorderBrush="#252525" BorderThickness="1"
                                                 CornerRadius="0,8,8,0" Padding="14,0">
-                                            <TextBlock Text="Browse" Foreground="#888"
+                                            <TextBlock Text="Browse" Foreground="#999"
                                                        FontSize="12" VerticalAlignment="Center"/>
                                         </Border>
                                         <ControlTemplate.Triggers>
@@ -480,84 +617,6 @@
                             </Button>
                         </Grid>
 
-                        <!-- Playlist progress -->
-                        <Border x:Name="PlaylistProgressPanel" Visibility="Collapsed"
-                                Background="#080808" BorderBrush="#1a1a1a"
-                                BorderThickness="1" CornerRadius="10"
-                                Margin="0,16,0,0" Padding="16,14">
-                            <StackPanel>
-                                <Grid Margin="0,0,0,6">
-                                    <TextBlock x:Name="TxtCurrentVideoLabel"
-                                               Text="Preparing…"
-                                               Foreground="#888" FontSize="11"/>
-                                    <TextBlock x:Name="TxtPlaylistOverall"
-                                               HorizontalAlignment="Right"
-                                               Foreground="#333" FontSize="11"
-                                               FontFamily="Consolas"/>
-                                </Grid>
-                                <TextBlock x:Name="TxtCurrentVideoTitle" Text=""
-                                           Foreground="#555" FontSize="10"
-                                           FontFamily="Consolas"
-                                           TextTrimming="CharacterEllipsis"
-                                           Margin="0,0,0,10"/>
-
-                                <!-- Video bar -->
-                                <TextBlock Text="CURRENT" Foreground="#222"
-                                           FontSize="8" FontWeight="Bold" Margin="0,0,0,4"/>
-                                <Border Height="3" CornerRadius="2" Background="#141414" Margin="0,0,0,10">
-                                    <ProgressBar x:Name="ProgBarVideo" Height="3"
-                                                 Minimum="0" Maximum="100"
-                                                 BorderThickness="0" Background="Transparent">
-                                        <ProgressBar.Template>
-                                            <ControlTemplate TargetType="ProgressBar">
-                                                <Grid>
-                                                    <Border x:Name="PART_Track" Background="Transparent" CornerRadius="2"/>
-                                                    <Border x:Name="PART_Indicator" HorizontalAlignment="Left" CornerRadius="2">
-                                                        <Border.Background>
-                                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                                                <GradientStop Color="#FF6600" Offset="0"/>
-                                                                <GradientStop Color="#FFAA00" Offset="1"/>
-                                                            </LinearGradientBrush>
-                                                        </Border.Background>
-                                                    </Border>
-                                                </Grid>
-                                            </ControlTemplate>
-                                        </ProgressBar.Template>
-                                    </ProgressBar>
-                                </Border>
-
-                                <!-- Overall bar -->
-                                <TextBlock Text="OVERALL" Foreground="#222"
-                                           FontSize="8" FontWeight="Bold" Margin="0,0,0,4"/>
-                                <Border Height="4" CornerRadius="2" Background="#141414">
-                                    <ProgressBar x:Name="ProgBarPlaylist" Height="4"
-                                                 Minimum="0" Maximum="100"
-                                                 BorderThickness="0" Background="Transparent">
-                                        <ProgressBar.Template>
-                                            <ControlTemplate TargetType="ProgressBar">
-                                                <Grid>
-                                                    <Border x:Name="PART_Track" Background="Transparent" CornerRadius="2"/>
-                                                    <Border x:Name="PART_Indicator" HorizontalAlignment="Left" CornerRadius="2">
-                                                        <Border.Background>
-                                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                                                <GradientStop Color="#FF2020" Offset="0"/>
-                                                                <GradientStop Color="#FF5040" Offset="1"/>
-                                                            </LinearGradientBrush>
-                                                        </Border.Background>
-                                                        <Border.Effect>
-                                                            <DropShadowEffect BlurRadius="6" Color="#FF2020"
-                                                                              Opacity="0.6" ShadowDepth="0"/>
-                                                        </Border.Effect>
-                                                    </Border>
-                                                </Grid>
-                                            </ControlTemplate>
-                                        </ProgressBar.Template>
-                                    </ProgressBar>
-                                </Border>
-
-                            </StackPanel>
-                        </Border>
-
                     </StackPanel>
                 </Border>
 
@@ -567,157 +626,86 @@
         <!-- ══ BOTTOM BAR ══ -->
         <Border Grid.Row="1" Background="#080808"
                 BorderBrush="#161616" BorderThickness="0,1,0,0"
-                Padding="32,16,32,20">
+                Padding="32,14,32,18">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="10"/>
                     <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="6"/>
-                    <RowDefinition Height="4"/>
                 </Grid.RowDefinitions>
 
-                <!-- Download button -->
-                <Button x:Name="BtnDownload" Grid.Row="0" Height="46"
-                        Click="BtnDownload_Click" IsEnabled="False" Cursor="Hand">
-                    <Button.Template>
-                        <ControlTemplate TargetType="Button">
-                            <Border x:Name="bg" CornerRadius="10">
-                                <Border.Background>
-                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                        <GradientStop Color="#FF2020" Offset="0"/>
-                                        <GradientStop Color="#BB1010" Offset="1"/>
-                                    </LinearGradientBrush>
-                                </Border.Background>
-                                <StackPanel Orientation="Horizontal"
-                                            HorizontalAlignment="Center"
-                                            VerticalAlignment="Center">
-                                    <TextBlock x:Name="BtnIcon" Text="  "
-                                               Foreground="White" FontSize="16"
-                                               FontWeight="Bold"/>
-                                    <TextBlock x:Name="BtnLabel" Text="START DOWNLOAD"
-                                               Foreground="White" FontSize="12"
-                                               FontWeight="Bold"/>
-                                </StackPanel>
-                            </Border>
-                            <ControlTemplate.Triggers>
-                                <Trigger Property="IsEnabled" Value="False">
-                                    <Setter TargetName="bg"       Property="Background" Value="#111"/>
-                                    <Setter TargetName="BtnLabel" Property="Foreground" Value="#252525"/>
-                                    <Setter TargetName="BtnIcon"  Property="Foreground" Value="#252525"/>
-                                </Trigger>
-                                <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="bg" Property="Opacity" Value="0.86"/>
-                                </Trigger>
-                            </ControlTemplate.Triggers>
-                        </ControlTemplate>
-                    </Button.Template>
-                </Button>
+                <!-- Action buttons row -->
+                <Grid Grid.Row="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
 
-                <!-- Status row -->
-                <Grid Grid.Row="2">
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Ellipse x:Name="StatusDot" Width="5" Height="5"
-                                 Fill="#252525" Margin="0,0,7,0"/>
-                        <TextBlock x:Name="TxtStatus" Text="Ready"
-                                   Foreground="#333" FontSize="10"
-                                   FontFamily="Consolas"/>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <TextBlock x:Name="TxtSpeed" Text=""
-                                   Foreground="#333" FontSize="10"
-                                   FontFamily="Consolas" Margin="0,0,14,0"/>
-                        <TextBlock x:Name="TxtEta" Text=""
-                                   Foreground="#333" FontSize="10"
-                                   FontFamily="Consolas"/>
-                        <TextBlock x:Name="TxtPercent" Text=""
-                                   Foreground="#FF2020" FontSize="10"
-                                   FontFamily="Consolas" FontWeight="Bold"
-                                   Margin="14,0,0,0"/>
-                    </StackPanel>
-                </Grid>
-
-                <!-- Progress bar -->
-                <Border Grid.Row="4" CornerRadius="2" Background="#141414">
-                    <ProgressBar x:Name="ProgBar" Height="4"
-                                 Minimum="0" Maximum="100"
-                                 BorderThickness="0" Background="Transparent">
-                        <ProgressBar.Template>
-                            <ControlTemplate TargetType="ProgressBar">
-                                <Grid>
-                                    <Border x:Name="PART_Track" Background="Transparent" CornerRadius="2"/>
-                                    <Border x:Name="PART_Indicator" HorizontalAlignment="Left" CornerRadius="2">
-                                        <Border.Background>
-                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                                <GradientStop Color="#FF2020" Offset="0"/>
-                                                <GradientStop Color="#FF5040" Offset="1"/>
-                                            </LinearGradientBrush>
-                                        </Border.Background>
-                                        <Border.Effect>
-                                            <DropShadowEffect BlurRadius="6" Color="#FF2020"
-                                                              Opacity="0.7" ShadowDepth="0"/>
-                                        </Border.Effect>
-                                    </Border>
-                                </Grid>
-                            </ControlTemplate>
-                        </ProgressBar.Template>
-                    </ProgressBar>
-                </Border>
-
-            </Grid>
-        </Border>
-
-        <!-- ── Success Overlay ── -->
-        <Grid x:Name="SuccessOverlay" Grid.RowSpan="2"
-              Visibility="Collapsed" Background="#CC000000">
-            <Border Background="#0f0f0f" CornerRadius="16"
-                    Width="300" Height="220"
-                    VerticalAlignment="Center" HorizontalAlignment="Center"
-                    BorderBrush="#1e1e1e" BorderThickness="1">
-                <Border.Effect>
-                    <DropShadowEffect BlurRadius="40" Opacity="0.9" ShadowDepth="0"/>
-                </Border.Effect>
-                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                    <Border Background="#0a1e0a" Width="50" Height="50"
-                            CornerRadius="25" HorizontalAlignment="Center"
-                            Margin="0,0,0,14">
-                        <TextBlock Text="✓" Foreground="#00D26A" FontSize="24"
-                                   FontWeight="Bold"
-                                   HorizontalAlignment="Center"
-                                   VerticalAlignment="Center"/>
-                    </Border>
-                    <TextBlock x:Name="TxtSuccessTitle" Text="Done!"
-                               Foreground="White" FontSize="18" FontWeight="Bold"
-                               HorizontalAlignment="Center"/>
-                    <TextBlock x:Name="TxtSuccessSubtitle" Text="File saved successfully"
-                               Foreground="#444" FontSize="11"
-                               HorizontalAlignment="Center"
-                               Margin="0,6,0,0" TextAlignment="Center"/>
-                    <Button Content="Close" Click="CloseSuccess_Click"
-                            Height="36" Width="100" Margin="0,20,0,0" Cursor="Hand">
+                    <!-- Download button (enqueues & opens Queue) -->
+                    <Button x:Name="BtnDownload" Grid.Column="0" Height="46"
+                            Click="BtnDownload_Click" IsEnabled="False" Cursor="Hand">
                         <Button.Template>
                             <ControlTemplate TargetType="Button">
-                                <Border x:Name="bg" Background="#1a1a1a"
-                                        BorderBrush="#2a2a2a" BorderThickness="1"
-                                        CornerRadius="8">
-                                    <ContentPresenter HorizontalAlignment="Center"
-                                                      VerticalAlignment="Center"/>
+                                <Border x:Name="bg" CornerRadius="10">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                            <GradientStop Color="#FF2020" Offset="0"/>
+                                            <GradientStop Color="#BB1010" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                    <TextBlock x:Name="BtnLabel" Text="START &amp; GO TO QUEUE"
+                                               Foreground="White" FontSize="12" FontWeight="Bold"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <ControlTemplate.Triggers>
+                                    <Trigger Property="IsEnabled" Value="False">
+                                        <Setter TargetName="bg"       Property="Background" Value="#111"/>
+                                        <Setter TargetName="BtnLabel" Property="Foreground" Value="#2a2a2a"/>
+                                    </Trigger>
                                     <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter TargetName="bg" Property="Background" Value="#222"/>
+                                        <Setter TargetName="bg" Property="Opacity" Value="0.86"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <!-- Add to Queue (stay on page) -->
+                    <Button x:Name="BtnAddToQueue" Grid.Column="1" Height="46"
+                            Click="BtnAddToQueue_Click" IsEnabled="False" Cursor="Hand"
+                            Margin="10,0,0,0">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="bg" Background="#141414" BorderBrush="#262626"
+                                        BorderThickness="1" CornerRadius="10" Padding="18,0">
+                                    <TextBlock x:Name="lbl" Text="+ ADD TO QUEUE" Foreground="#ccc"
+                                               FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsEnabled" Value="False">
+                                        <Setter TargetName="bg" Property="Background" Value="#0d0d0d"/>
+                                        <Setter TargetName="bg" Property="BorderBrush" Value="#1a1a1a"/>
+                                        <Setter TargetName="lbl" Property="Foreground" Value="#2a2a2a"/>
+                                    </Trigger>
+                                    <Trigger Property="IsMouseOver" Value="True">
                                         <Setter TargetName="bg" Property="BorderBrush" Value="#FF2020"/>
                                     </Trigger>
                                 </ControlTemplate.Triggers>
                             </ControlTemplate>
                         </Button.Template>
-                        <Button.Foreground>
-                            <SolidColorBrush Color="#888"/>
-                        </Button.Foreground>
                     </Button>
+                </Grid>
+
+                <!-- Status row -->
+                <StackPanel Grid.Row="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Ellipse x:Name="StatusDot" Width="5" Height="5"
+                             Fill="#252525" Margin="0,0,7,0"/>
+                    <TextBlock x:Name="TxtStatus" Text="Ready"
+                               Foreground="#666" FontSize="10"
+                               FontFamily="Consolas"/>
                 </StackPanel>
-            </Border>
-        </Grid>
+            </Grid>
+        </Border>
 
     </Grid>
 </Page>

@@ -1,0 +1,340 @@
+<Page x:Class="OcTubeDownloader.Pages.SettingsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Background="Transparent"
+      FontFamily="Segoe UI">
+
+    <Page.Resources>
+        <Style x:Key="ComboToggleBtn" TargetType="ToggleButton">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border Background="Transparent"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="DarkCombo" TargetType="ComboBox">
+            <Setter Property="Background"      Value="#0e0e0e"/>
+            <Setter Property="Foreground"      Value="#d0d0d0"/>
+            <Setter Property="BorderBrush"     Value="#282828"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Height"          Value="40"/>
+            <Setter Property="FontSize"        Value="12"/>
+            <Setter Property="Cursor"          Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <Border x:Name="border"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="8">
+                                <Grid>
+                                    <ContentPresenter Content="{TemplateBinding SelectionBoxItem}"
+                                                      ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                                      Margin="12,0,36,0" VerticalAlignment="Center"
+                                                      IsHitTestVisible="False"/>
+                                    <Path x:Name="Arrow" HorizontalAlignment="Right"
+                                          Margin="0,0,12,0" VerticalAlignment="Center"
+                                          Data="M0,0 L5,5 L10,0"
+                                          Stroke="#555" StrokeThickness="1.5"
+                                          Fill="Transparent" IsHitTestVisible="False"/>
+                                </Grid>
+                            </Border>
+                            <ToggleButton Style="{StaticResource ComboToggleBtn}" Focusable="False"
+                                          IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"/>
+                            <Popup x:Name="Popup" Placement="Bottom"
+                                   IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   AllowsTransparency="True" Focusable="False"
+                                   PopupAnimation="Slide" StaysOpen="False">
+                                <Border Background="#111" BorderBrush="#2a2a2a" BorderThickness="1"
+                                        CornerRadius="8" Margin="0,3,0,0"
+                                        MinWidth="{TemplateBinding ActualWidth}">
+                                    <ScrollViewer MaxHeight="200" Margin="0,4">
+                                        <ItemsPresenter/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="BorderBrush" Value="#3a3a3a"/>
+                            </Trigger>
+                            <Trigger Property="IsDropDownOpen" Value="True">
+                                <Setter TargetName="border" Property="BorderBrush" Value="#FF2020"/>
+                                <Setter TargetName="Arrow"  Property="Stroke"      Value="#FF2020"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="ComboBoxItem">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#aaa"/>
+            <Setter Property="Padding"    Value="12,8"/>
+            <Setter Property="FontSize"   Value="12"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border x:Name="bg" Background="{TemplateBinding Background}" Margin="4,1" CornerRadius="6">
+                            <ContentPresenter Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bg" Property="Background" Value="#1e1e1e"/>
+                                <Setter Property="Foreground" Value="#eee"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="bg" Property="Background" Value="#1f0808"/>
+                                <Setter Property="Foreground" Value="#FF4040"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="DarkSwitch" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#d0d0d0"/>
+            <Setter Property="FontSize"   Value="13"/>
+            <Setter Property="Cursor"     Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Grid Background="Transparent">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <ContentPresenter Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                            <Border x:Name="track" Grid.Column="1" Width="42" Height="22"
+                                    CornerRadius="11" Background="#1c1c1c"
+                                    BorderBrush="#2a2a2a" BorderThickness="1">
+                                <Ellipse x:Name="thumb" Width="16" Height="16" Fill="#666"
+                                         HorizontalAlignment="Left" Margin="2,0,0,0"
+                                         VerticalAlignment="Center"/>
+                            </Border>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="track" Property="Background" Value="#2a0808"/>
+                                <Setter TargetName="track" Property="BorderBrush" Value="#FF2020"/>
+                                <Setter TargetName="thumb" Property="Fill" Value="#FF2020"/>
+                                <Setter TargetName="thumb" Property="HorizontalAlignment" Value="Right"/>
+                                <Setter TargetName="thumb" Property="Margin" Value="0,0,2,0"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Page.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="32,28,32,28">
+            <StackPanel Margin="0,0,0,24">
+                <TextBlock Text="Settings." Foreground="#e0e0e0" FontSize="24" FontWeight="Bold"/>
+                <TextBlock Text="Customize default formats, download engine, and app behavior."
+                           Foreground="#555" FontSize="13" Margin="0,4,0,0"/>
+            </StackPanel>
+
+            <!-- Paths & Formats -->
+            <Border Background="#0d0d0d" BorderBrush="#1e1e1e" BorderThickness="1"
+                    CornerRadius="14" Padding="20,18" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="STORAGE &amp; FORMATS" Foreground="#444"
+                               FontSize="9" FontWeight="Bold" Margin="0,0,0,12"/>
+
+                    <TextBlock Text="DEFAULT DOWNLOAD FOLDER" Foreground="#666"
+                               FontSize="10" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                    <Grid Margin="0,0,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Background="#080808"
+                                BorderBrush="#252525" BorderThickness="1,1,0,1"
+                                CornerRadius="8,0,0,8" Height="40">
+                            <TextBlock x:Name="TxtDefaultFolder" Text="Not set"
+                                       Foreground="#ccc" FontSize="12" FontFamily="Consolas"
+                                       Margin="12,0" VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis"/>
+                        </Border>
+                        <Button Grid.Column="1" Content="Browse" Click="BtnBrowseFolder_Click"
+                                Cursor="Hand" Height="40">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="bg" Background="#1a1a1a" BorderBrush="#252525"
+                                            BorderThickness="1" CornerRadius="0,8,8,0" Padding="14,0">
+                                        <TextBlock Text="Browse" Foreground="#aaa" FontSize="12" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="bg" Property="Background" Value="#252525"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </Grid>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="14"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="DEFAULT VIDEO CONTAINER" Foreground="#666"
+                                       FontSize="10" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                            <ComboBox x:Name="ComboContainer" Style="{StaticResource DarkCombo}">
+                                <ComboBoxItem Content="mp4"/>
+                                <ComboBoxItem Content="mkv"/>
+                                <ComboBoxItem Content="webm"/>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="DEFAULT AUDIO FORMAT" Foreground="#666"
+                                       FontSize="10" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                            <ComboBox x:Name="ComboAudioFormat" Style="{StaticResource DarkCombo}">
+                                <ComboBoxItem Content="mp3"/>
+                                <ComboBoxItem Content="m4a"/>
+                                <ComboBoxItem Content="opus"/>
+                            </ComboBox>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Performance -->
+            <Border Background="#0d0d0d" BorderBrush="#1e1e1e" BorderThickness="1"
+                    CornerRadius="14" Padding="20,18" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="PERFORMANCE" Foreground="#444"
+                               FontSize="9" FontWeight="Bold" Margin="0,0,0,12"/>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="14"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="14"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="CONCURRENT FRAGMENTS" Foreground="#666"
+                                       FontSize="10" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                            <ComboBox x:Name="ComboFragments" Style="{StaticResource DarkCombo}">
+                                <ComboBoxItem Content="1" Tag="1"/>
+                                <ComboBoxItem Content="4" Tag="4"/>
+                                <ComboBoxItem Content="8" Tag="8"/>
+                                <ComboBoxItem Content="12" Tag="12"/>
+                                <ComboBoxItem Content="16" Tag="16"/>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="PARALLEL DOWNLOADS" Foreground="#666"
+                                       FontSize="10" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                            <ComboBox x:Name="ComboParallelDownloads" Style="{StaticResource DarkCombo}">
+                                <ComboBoxItem Content="1 at a time" Tag="1"/>
+                                <ComboBoxItem Content="2 parallel" Tag="2"/>
+                                <ComboBoxItem Content="3 parallel" Tag="3"/>
+                                <ComboBoxItem Content="4 parallel" Tag="4"/>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="4">
+                            <TextBlock Text="SPEED LIMIT" Foreground="#666"
+                                       FontSize="10" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                            <ComboBox x:Name="ComboSpeedLimit" Style="{StaticResource DarkCombo}">
+                                <ComboBoxItem Content="Unlimited" Tag=""/>
+                                <ComboBoxItem Content="500 KB/s" Tag="500K"/>
+                                <ComboBoxItem Content="1 MB/s" Tag="1M"/>
+                                <ComboBoxItem Content="2 MB/s" Tag="2M"/>
+                                <ComboBoxItem Content="5 MB/s" Tag="5M"/>
+                                <ComboBoxItem Content="10 MB/s" Tag="10M"/>
+                                <ComboBoxItem Content="20 MB/s" Tag="20M"/>
+                            </ComboBox>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Behavior -->
+            <Border Background="#0d0d0d" BorderBrush="#1e1e1e" BorderThickness="1"
+                    CornerRadius="14" Padding="20,18" Margin="0,0,0,20">
+                <StackPanel>
+                    <TextBlock Text="BEHAVIOR &amp; NOTIFICATIONS" Foreground="#444"
+                               FontSize="9" FontWeight="Bold" Margin="0,0,0,14"/>
+
+                    <CheckBox x:Name="ChkClipboard" Style="{StaticResource DarkSwitch}"
+                              Content="Auto-detect YouTube links from Clipboard when window opens"
+                              Margin="0,0,0,14"/>
+                    <CheckBox x:Name="ChkTray" Style="{StaticResource DarkSwitch}"
+                              Content="Minimize to System Tray instead of closing"
+                              Margin="0,0,0,14"/>
+                    <CheckBox x:Name="ChkNotifications" Style="{StaticResource DarkSwitch}"
+                              Content="Show Windows notifications when downloads finish"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Actions -->
+            <Grid>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+                    <TextBlock x:Name="TxtSavedStatus" Text="" Foreground="#00D26A"
+                               FontSize="12" VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Reset Defaults" Click="BtnReset_Click" Cursor="Hand"
+                            Height="40" Padding="18,0" Margin="0,0,10,0">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="bg" Background="#161616" BorderBrush="#282828"
+                                        BorderThickness="1" CornerRadius="8" Padding="16,0">
+                                    <TextBlock Text="Reset Defaults" Foreground="#888" FontSize="12" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="bg" Property="Background" Value="#202020"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <Button Content="Save Settings" Click="BtnSave_Click" Cursor="Hand"
+                            Height="40">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="bg" CornerRadius="8" Padding="22,0">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                            <GradientStop Color="#FF2020" Offset="0"/>
+                                            <GradientStop Color="#CC1010" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                    <TextBlock Text="Save Settings" Foreground="White"
+                                               FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="bg" Property="Opacity" Value="0.88"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

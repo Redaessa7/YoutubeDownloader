@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO;
+using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -8,7 +9,14 @@ namespace OcTubeDownloader.Pages
     public partial class AppInfoPage : Page
     {
         // بيانات التطبيق
-        private const string AppVersion      = "2.1.1";
+        private static string AppVersion
+        {
+            get
+            {
+                Version? version = Assembly.GetExecutingAssembly().GetName().Version;
+                return version == null ? "unknown" : $"{version.Major}.{version.Minor}.{version.Build}";
+            }
+        }
         private const string AppStatus       = "STABLE RELEASE";
         private const string DevName         = "Redaessa7";
 
@@ -77,9 +85,17 @@ namespace OcTubeDownloader.Pages
                     };
                     using var proc = Process.Start(psi);
                     if (proc == null) return "Could not start yt-dlp.exe.";
+                    var errLines = new System.Collections.Generic.List<string>();
+                    proc.ErrorDataReceived += (_, ev) =>
+                    {
+                        if (!string.IsNullOrEmpty(ev.Data))
+                            lock (errLines) errLines.Add(ev.Data);
+                    };
+                    proc.BeginErrorReadLine();
                     string out_ = proc.StandardOutput.ReadToEnd();
-                    string err = proc.StandardError.ReadToEnd();
                     proc.WaitForExit();
+                    string err;
+                    lock (errLines) err = string.Join('\n', errLines);
                     return (out_ + "\n" + err).Trim();
                 });
 
@@ -87,6 +103,10 @@ namespace OcTubeDownloader.Pages
                     ? output[^300..]
                     : output;
                 await LoadEngineVersionAsync();
+            }
+            catch (UnauthorizedAccessException)
+            {
+                TxtYtDlpStatus.Text = "Update blocked by permissions. Run as Administrator or replace yt-dlp.exe manually.";
             }
             catch (Exception ex)
             {
