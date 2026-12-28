@@ -1,90 +1,79 @@
 <p align="center">
-  <img src="Assets/logo.png" width="128" height="128" alt="YoutubeDownloader Logo">
+  <img src="Assets/logo.png" width="128" height="128" alt="OcTubeDownloader logo">
 </p>
 
-<h1 align="center">YoutubeDownloader</h1>
+<h1 align="center">OcTubeDownloader</h1>
 
 <p align="center">
-  <strong>A premium, high-performance YouTube video & playlist downloader built with C# and WPF.</strong><br>
-  <em>أداة احترافية عالية الأداء لتحميل فيديوهات وقوائم تشغيل يوتيوب، مصممة بلغة C# وتقنية WPF.</em>
+  A Windows desktop app for downloading videos and audio using yt-dlp.
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/v/release/Redaessa7/YoutubeDownloader?style=for-the-badge&color=7b2cbf" alt="Version">
-  <img src="https://img.shields.io/github/license/Redaessa7/YoutubeDownloader?style=for-the-badge&color=3f37c9" alt="License">
-  <img src="https://img.shields.io/badge/.NET-10.0-512bd4?style=for-the-badge&logo=dotnet" alt=".NET 10">
+  <img src="https://img.shields.io/badge/.NET-10-512bd4?style=for-the-badge&logo=dotnet" alt=".NET 10">
   <img src="https://img.shields.io/badge/Platform-Windows-0078d4?style=for-the-badge&logo=windows" alt="Windows">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge" alt="License: MIT"></a>
 </p>
 
----
+Current version: 2.1.1 (set in `OcTubeDownloader.csproj`).
 
-## 📸 Preview / المعاينة
+## Screenshots
 
-![Modern UI Mockup](Assets/image.png)
-*Designed with a modern Glassmorphism aesthetic and a focus on User Experience.*
+![Analyze page](Assets/screenshot-analyze.png)
 
----
+*Analyze page*
 
-## ✨ Features / المميزات
+![Settings page](Assets/screenshot-settings.png)
 
-### 🇬🇧 English
-- **Single & Playlist Support**: Seamlessly download individual videos or entire playlists with metadata.
-- **Advanced Quality Selection**: Supports up to 4K resolution (depending on source) and selective audio quality.
-- **High-Speed Downloads**: Utilizes concurrent fragments for maximum throughput.
-- **Glassmorphism UI**: A stunning, modern interface with dark mode and smooth animations.
-- **Auto-Merging**: Automatically merges high-quality video and audio using FFmpeg integration.
-- **Real-time Analytics**: Live speed indicators, ETA, and progress tracking.
+*Settings page*
 
-### 🇦🇪 العربية
-- **دعم الفيديوهات وقوائم التشغيل**: تحميل سهل للفيديوهات المنفردة أو قوائم التشغيل الكاملة مع البيانات الوصفية.
-- **خيارات جودة متقدمة**: دعم لدقة تصل إلى 4K (حسب المصدر) مع إمكانية اختيار جودة الصوت.
-- **تحميل فائق السرعة**: استخدام تقنية الأجزاء المتزامنة لضمان أقصى سرعة ممكنة.
-- **واجهة عصرية**: تصميم زجاجي (Glassmorphism) مذهل مع دعم للوضع المظلم وتأثيرات سلسة.
-- **دمج تلقائي**: دمج تلقائي لمسارات الفيديو والصوت بجودة عالية باستخدام محرك FFmpeg.
-- **إحصائيات مباشرة**: مؤشرات حية للسرعة، الوقت المتبقي، وتتبع التقدم.
+## Features
 
----
+- Paste a YouTube, Facebook, or generic web video URL. YouTube and Facebook
+  have dedicated sources; other URLs use a generic yt-dlp fallback.
+- Inspect the formats available for a video before downloading.
+- Download in video mode or audio-only mode.
+- Choose a container (mp4, mkv, webm) or an audio format (mp3, m4a, opus).
+- Playlist support with per-video selection.
+- Download queue with pause, resume, cancel, and retry; pending items can
+  be reordered, and downloads can run in parallel.
+- Download history, with search and re-download from a previous entry.
+- Settings for the default download folder, default container and audio
+  format, concurrent fragments, parallel downloads, speed limit, clipboard
+  auto-detect, minimize-to-tray, and notifications when downloads finish.
+- A Windows notification when a download finishes (can be turned off in
+  Settings).
+- Update yt-dlp from the About page.
+- FFmpeg is used to merge separate audio and video streams. `ffmpeg.exe`
+  is included in the repository root.
 
-## 🛠️ Tech Stack / التقنيات المستخدمة
+## Recent changes
 
-- **Frontend**: WPF (XAML) with modern UI patterns.
-- **Runtime**: .NET 10.0 (Windows Sdk).
-- **Core Engine**: [yt-dlp](https://github.com/yt-dlp/yt-dlp) - The industry standard for video extraction.
-- **Multimedia Engine**: [FFmpeg](https://ffmpeg.org/) - For stream muxing and processing.
-- **Libraries**: `WindowsAPICodePack` for shell integration.
+- Fixed YouTube 403 download failures: updated the bundled yt-dlp, removed
+  the `missing_pot` extractor argument, enabled JS runtime detection, and
+  added clearer error messages.
+- The app now prefers the original audio track over YouTube AI auto-dubs
+  when that track is available.
+- Added the download queue, download history, settings page, and
+  multi-source support (YouTube, Facebook, and a generic yt-dlp source).
 
----
+## Requirements
 
-## 🚀 Installation / التثبيت
+- Windows.
+- The .NET 10 SDK to build and run from source.
+- `yt-dlp.exe` and `ffmpeg.exe` are already in the repository root.
+- Some YouTube downloads may need a JavaScript runtime: the app passes
+  `--js-runtimes node` when it finds Node.js next to `yt-dlp.exe` or on
+  PATH, adding `deno` when Deno is also present.
+- No installer is provided.
 
-### Prerequisites / المتطلبات
-1. **.NET 10 Runtime** installed on your Windows machine.
-2. `yt-dlp.exe` and `ffmpeg.exe` should be in the application root folder.
+## Build and run
 
-### Setup Steps / خطوات الإعداد
 ```bash
-# Clone the repository
 git clone https://github.com/Redaessa7/YoutubeDownloader.git
-
-# Navigate to directory
 cd YoutubeDownloader
-
-# Build and Run
 dotnet run
 ```
 
----
+## License
 
-## 🤝 Contributing / المساهمة
-
-We welcome contributions! Localize the UI, add new features, or report bugs via Issues.
-نرحب بمساهماتكم! سواء في ترجمة الواجهة، إضافة ميزات جديدة، أو الإبلاغ عن الأخطاء عبر قسم Issues.
-
-## 📄 License / الترخيص
-
-Distributed under the **MIT License**. See `LICENSE` for more information.
-مرخص تحت رخصة **MIT**. راجع ملف `LICENSE` للمزيد من المعلومات.
-
-<p align="center">
-  Made with ❤️ by <a href="https://github.com/Redaessa7">Redaessa7</a>
-</p>
+Distributed under the MIT License. See [LICENSE](LICENSE) for details.
